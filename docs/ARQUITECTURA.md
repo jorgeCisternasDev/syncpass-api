@@ -28,7 +28,7 @@ flowchart TB
         web[Panel web<br/>React 19 + TypeScript + Vite]
         app[App Android<br/>Kotlin + Compose + MVVM]
         api[API REST<br/>Spring Boot 4 / Java 21]
-        db[(PostgreSQL<br/>Railway)]
+        db[(PostgreSQL<br/>Supabase)]
     end
 
     cognito[Amazon Cognito<br/>opcional]
@@ -46,7 +46,18 @@ flowchart TB
 | Panel web | Login, dashboard, usuarios, proyectos y eventos. No habla con la base: solo con la API. | Servido por el mismo Spring Boot en `/`; fuente en `syncpass-web`. |
 | App Android | Login, catálogo offline, acreditación por QR o código, encuestas y sincronización. Room es la fuente local; Retrofit es la única capa que conoce HTTP. | APK firmado; fuente en `syncpass-mvp`. |
 | API | Autenticación, roles, reglas de negocio, idempotencia y persistencia. Es el único que toca PostgreSQL. | Railway; fuente en `syncpass-api`. |
-| Base de datos | Proyectos, eventos, usuarios, asistencias y encuestas. | PostgreSQL administrado por Railway. |
+| Base de datos | Proyectos, eventos, usuarios, asistencias y encuestas. | PostgreSQL administrado por **Supabase** (proyecto `syncpass`, región `us-west-2`). |
+
+### Decisión de infraestructura (2026-11-29)
+
+| Pieza | Elección | Motivo |
+| --- | --- | --- |
+| API + panel | **Railway**, contenedor Docker con usuario no root | El `Dockerfile` compila la API y clona/compila el panel; Railway solo ejecuta la imagen. |
+| Base de datos | **Supabase PostgreSQL** | Plan gratuito sin tarjeta; respaldo administrado, SSL y pooler IPv4. |
+| EC2 | **No se usó** | El laboratorio AWS Academy está cerrado; AWS directo exige tarjeta; la suscripción Azure del Duoc es de solo lectura. |
+| Alternativa | Cualquier VM con Docker (EC2, Azure, DigitalOcean) | Cambiando `DATABASE_URL`, `DATABASE_USER` y `DATABASE_PASSWORD` el mismo artefacto corre en otra parte; no hay código atado a Railway. |
+
+La forma del C2 se mantiene: **clientes → API → PostgreSQL**. El proveedor de la API es reemplazable; la base es un PostgreSQL estándar. API Gateway y Cognito quedan como piezas opcionales del diseño, no como dependencias de la demo.
 
 ## C3 — Componentes de la API
 
@@ -202,4 +213,4 @@ sequenceDiagram
 - El panel se sirve desde el mismo Spring Boot para simplificar el despliegue; sigue siendo un front React separado en código y en repositorio.
 - Cognito está implementado como perfil alternativo, pero la entrega usa login local con usuarios sembrados.
 - La lectura de QR con cámara física no se volvió a probar en la última publicación; el ingreso manual por código sí está cubierto.
-- El servicio de Railway puede dormir sin tráfico; la base y los datos permanecen.
+- El servicio de Railway puede reiniciarse sin perder datos; la base Supabase es un servicio aparte y sobrevive al contenedor.

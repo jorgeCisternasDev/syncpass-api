@@ -1,5 +1,7 @@
 # Arquitectura — SyncPass v2
 
+> **Documento histórico (18-11-2026).** No refleja el despliegue actual (Supabase + Railway). La versión vigente es [ARQUITECTURA.md](ARQUITECTURA.md).
+
 | Campo | Valor |
 | --- | --- |
 | Fecha | 2026-11-18 |

@@ -9,7 +9,7 @@ Es el servicio que consumen la app Android ([syncpass-mvp](https://github.com/jo
 | --- | --- |
 | Panel + API | <https://syncpass-production.up.railway.app> |
 | Salud | <https://syncpass-production.up.railway.app/api/health> |
-| Base de datos | PostgreSQL administrado en Railway |
+| Base de datos | PostgreSQL administrado en **Supabase** (`syncpass`, `us-west-2`) |
 | App Android | [syncpass-mvp](https://github.com/jorgeCisternasDev/syncpass-mvp) |
 | Web | [syncpass-web](https://github.com/jorgeCisternasDev/syncpass-web) |
 

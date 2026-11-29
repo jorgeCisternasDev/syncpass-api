@@ -86,7 +86,7 @@ La clase del 19-11 (DAM, 00:56â€“03:11) lo dice explÃ­cito: Â«son tres 
 
 - Panel + API: <https://syncpass-production.up.railway.app>
 - Salud: <https://syncpass-production.up.railway.app/api/health>
-- PostgreSQL administrado en Railway; los datos sobreviven a un reinicio del servicio.
+- PostgreSQL administrado en **Supabase**; los datos sobreviven a un reinicio del contenedor.
 - El panel React se sirve desde el mismo Spring Boot; la API queda bajo `/api`.
 
 ### Repositorios

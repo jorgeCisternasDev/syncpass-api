@@ -4,8 +4,10 @@ Documentación transversal del sistema. Los repos de web y app enlazan acá lo q
 
 | Documento | Contenido |
 | --- | --- |
-| [arquitectura.md](arquitectura.md) | C1/C2/C3 en Mermaid y explicación de app, API, web, base, auth, catálogo, aprovisionamiento y sync |
-| [ARQUITECTURA-C4.md](ARQUITECTURA-C4.md) | C4 para la defensa: C2 de contenedores y C3 de API, web y mobile, con el recorrido de un botón |
+| [ARQUITECTURA.md](ARQUITECTURA.md) | C4 para la defensa: C1 contexto, C2 contenedores (web, app, API, Supabase) y C3 de API, web y mobile, con el recorrido de un botón |
+| [ALCANCE.md](ALCANCE.md) | Levantamiento funcional: 22 RF, 13 RNF, 14 casos de uso y flujos principales |
+| [MOCKUPS.md](MOCKUPS.md) | Inventario de vistas web y móviles, capturas y trazabilidad implementado vs backlog |
+| [ARQUITECTURA-historica.md](ARQUITECTURA-historica.md) | Versión del 18-11, conservada como registro; no refleja el despliegue actual |
 | [USO-IA.md](USO-IA.md) | Cómo se usó la IA como herramienta de ingeniería y qué se verificó |
 | [CONTEXTO-ENTREGA-FINAL.md](CONTEXTO-ENTREGA-FINAL.md) | Qué pidieron los profesores, con el minuto de la clase, y el estado comprobado del sistema |
 | [DEFENSA.md](DEFENSA.md) | Guion de 10 minutos, preguntas probables y respuestas con archivo:línea |
