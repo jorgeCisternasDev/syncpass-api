@@ -47,15 +47,15 @@ La clave es `(eventoId, usuarioId)`. `LoteService` busca la asistencia y la encu
 
 ### 6. «¿Qué pasa si se reinicia el servicio?»
 
-PostgreSQL es un servicio aparte; el contenedor de la API se puede reiniciar sin perder datos. Se probó: proyecto y evento Demo Defensa siguen ahí después de `railway restart`. La app conserva su cola en Room y reintenta.
+PostgreSQL es un servicio aparte; el contenedor de la API se puede reiniciar sin perder datos. Los proyectos y eventos siguen ahí después de un reinicio del servicio. La app conserva su cola en Room y reintenta.
 
 ### 7. «¿Cómo está desplegado y por qué confías en que quedó arriba?»
 
-`syncpass-api/Dockerfile` compila la API y clona `syncpass-web` para servir el panel; corre con `USER app` (no root). Railway inyecta `PORT`, `DATABASE_*` y `JWT_SECRET`. La verificación es `GET /api/health` → `success=true`, `status=UP`, y el panel responde en `/`.
+`syncpass-api/Dockerfile` compila la API y clona `syncpass-web` para servir el panel; corre con `USER app` (no root). Railway ejecuta el contenedor e inyecta `PORT`, `JWT_SECRET` y `CORS_ALLOWED_ORIGINS`; la base es PostgreSQL en **Supabase** y se conecta con `DATABASE_URL`, `DATABASE_USER` y `DATABASE_PASSWORD`. La verificación es `GET /api/health` → `success=true`, `status=UP`, y el panel responde en `/`.
 
 ### 8. «¿Qué es el C2 y el C3 de tu sistema?»
 
-C2: contenedores web (React), app (Android), API (Spring Boot) y base (PostgreSQL), con las flechas HTTPS/JSON y JPA. C3: en la API, controladores → servicios → repositorios → JPA; en la web, páginas → cliente HTTP → API; en la app, pantallas → ViewModels → repositorios → Room/Retrofit. Está en `docs/ARQUITECTURA-C4.md`.
+C2: contenedores web (React), app (Android), API (Spring Boot) y base (PostgreSQL en Supabase), con las flechas HTTPS/JSON y JPA. C3: en la API, controladores → servicios → repositorios → JPA; en la web, páginas → cliente HTTP → API; en la app, pantallas → ViewModels → repositorios → Room/Retrofit. Está en `docs/ARQUITECTURA.md`.
 
 ### 9. «¿Qué hizo la IA y qué hiciste tú?»
 
@@ -67,6 +67,10 @@ La IA se usó para leer requisitos, proponer borradores y repetir tareas; las de
 - La lectura de QR con cámara física no se volvió a probar en la última publicación; el ingreso manual por código sí.
 - El login es local; Cognito queda como perfil alternativo, no como identidad real.
 - `ddl-auto=update` es una decisión de demo; para producción se versionaría el esquema con Flyway y se pasaría a `validate`.
+
+### 11. «La rúbrica pedía EC2, ¿por qué no está en EC2?»
+
+No está porque el laboratorio **AWS Academy está cerrado**, AWS directo exige tarjeta y la suscripción Azure del Duoc es de solo lectura. La API corre en **Railway** como PaaS con la misma forma: contenedor Docker, variables de entorno y PostgreSQL administrado en **Supabase**. El `Dockerfile` no depende de Railway; con una VM se cambian las variables y el destino, no el código. La decisión está en `docs/ARQUITECTURA.md`.
 
 ## Comandos de evidencia
 
