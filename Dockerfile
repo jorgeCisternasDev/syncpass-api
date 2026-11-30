@@ -3,7 +3,10 @@
 
 FROM node:24-alpine AS web
 RUN apk add --no-cache git
-RUN git clone --depth 1 https://github.com/jorgeCisternasDev/syncpass-web.git /web
+# El commit fija la version del panel que se sirve; al cambiarlo se invalida la cache.
+ARG WEB_COMMIT=438b42f6a77281ea29ea7599bac6f1e71780ea80
+RUN git clone https://github.com/jorgeCisternasDev/syncpass-web.git /web \
+    && cd /web && git checkout ${WEB_COMMIT}
 WORKDIR /web
 RUN npm ci
 ARG VITE_API_URL=/api
