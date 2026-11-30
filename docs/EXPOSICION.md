@@ -105,11 +105,19 @@ Esa separación es la que permite probar la lógica sin levantar la vista ni el 
 
 ---
 
+## Diapositiva 10b — El vecino también tiene identidad
+
+**Qué se ve:** dos teléfonos: uno con la pantalla “Crear cuenta” y su QR; otro con el escáner del monitor y el aviso “Evento lleno”.
+
+**Guion:** Hay un segundo recorrido, el del vecino que no está inscrito. **Cualquiera puede crear su cuenta** desde la app o el portal con nombre, correo y clave; la API la crea como Asistente y la app le muestra un **QR de identidad** que sirve para cualquier evento. El monitor lo escanea en la puerta; la app busca o crea el participante local con ese `usuarioUuid` y lo acredita. **No hace falta que se inscriba antes**: el sistema está hecho para el que llega sin avisar.
+
+La regla que evita prometer de más es el cupo. Si el evento está lleno, **la app bloquea el escáner antes de leer el QR** y muestra “Evento lleno”; la API vuelve a validar el cupo al sincronizar. Así el monitor no le dice a nadie “pasa” cuando ya no hay silla.
+
 ## Diapositiva 11 — El flujo estrella: acreditar y sincronizar
 
 **Qué se ve:** secuencia: pantalla → ViewModel → Room (`sincronizado=0`) → WorkManager → `POST /api/sync/lote` → servicio → PostgreSQL → panel.
 
-**Guion:** Este es el flujo que más me interesa defender. El monitor abre la app, escanea el QR o ingresa el código y acredita. La asistencia se guarda en Room con **`sincronizado=0`**; la app no espera a la red. WorkManager encola el envío. Cuando hay conexión, manda el lote a `POST /api/sync/lote`. La API abre una transacción, revisa cupo, aplica idempotencia por `(eventoId, usuarioId)` y guarda. Si todo va bien, marca `sincronizado=1`. El panel consulta el dashboard y ve el número actualizado.
+**Guion:** Este es el flujo que más me interesa defender. El monitor abre la app, escanea el QR o ingresa el código y acredita. Si el QR es de identidad, la app busca o crea el participante local con `usuarioUuid`, **verifica el cupo antes de acreditar** y guarda. La asistencia se guarda en Room con **`sincronizado=0`**; la app no espera a la red. WorkManager encola el envío. Cuando hay conexión, manda el lote a `POST /api/sync/lote`. La API abre una transacción, revisa cupo, aplica idempotencia por `(eventoId, usuarioId)` y guarda. Si todo va bien, marca `sincronizado=1`. El panel consulta el dashboard y ve el número actualizado.
 
 Si reenvío el mismo lote, la API responde **`duplicados`** y no inserta otra fila. Eso lo probé: el dashboard no cambia. Esa es la diferencia entre “funciona en mi laptop” y **“funciona en una sede sin señal”**.
 
@@ -127,9 +135,9 @@ No son “buenas prácticas” decorativas: cada una responde a un modo de falla
 
 ## Diapositiva 13 — Calidad y pruebas
 
-**Qué se ve:** tres barras: API 67 / 73,5%; web 22 / 51%; app 80 pruebas / cobertura no representativa.
+**Qué se ve:** tres barras: API 71 / 73,5%; web 25 / 51%; app 83 pruebas / cobertura no representativa.
 
-**Guion:** La calidad se mide, no se declara. La API tiene **67 pruebas y 73,5% de cobertura de líneas**; el panel tiene **22 pruebas y 51%**; la app tiene **80 pruebas unitarias**, pero la cobertura medida con Robolectric es **2,6%** y no es representativa: lo declaro en vez de maquillarlo. Esa es una de las brechas que asumo.
+**Guion:** La calidad se mide, no se declara. La API tiene **71 pruebas y 73,5% de cobertura de líneas**; el panel tiene **25 pruebas y 51%**; la app tiene **83 pruebas unitarias**, pero la cobertura medida con Robolectric es **2,6%** y no es representativa: lo declaro en vez de maquillarlo. Esa es una de las brechas que asumo.
 
 Lo que sí está cubierto es lo que más riesgo tiene: login y roles, CRUD con 403, idempotencia del lote, cupos, transiciones de estado y la lógica de sincronización. **Prefiero una prueba que falle a una diapositiva que mienta**.
 
@@ -149,9 +157,9 @@ La rúbrica pedía una instancia EC2. **No la usé, y quiero decirlo con clarida
 
 **Qué se ve:** capturas del panel y de la app; tres proyectos, tres eventos, Ana Demo 1/1.
 
-**Guion:** La demo tiene tres proyectos y tres eventos. En el panel entro como coordinadora, veo el dashboard, los usuarios y los eventos. En la app descargo el catálogo, acredito a Ana Demo, la cola queda en cero y el dashboard del panel sube. Si corto la red, la app sigue mostrando el catálogo y la acreditación queda pendiente; cuando vuelve, sincroniza.
+**Guion:** La demo tiene tres proyectos y tres eventos. En el panel entro como coordinadora, veo el dashboard, los usuarios y los eventos. En la app, **un vecino se registra** con su correo, ve su **QR de identidad** y los eventos futuros; salgo y entro como monitor, escaneo o escribo ese QR, la acreditación queda en Room y la cola se vacía cuando sincroniza. Si el evento está lleno, la app avisa **antes de escanear**. Si corto la red, la app sigue mostrando el catálogo y la acreditación queda pendiente; cuando vuelve, sincroniza.
 
-No voy a mostrar una pantalla que no exista. **Muestro el flujo completo: app → API → Supabase → panel**.
+No voy a mostrar una pantalla que no exista. **Muestro el flujo completo: vecino → QR → monitor → app → API → Supabase → panel**.
 
 ---
 
@@ -159,7 +167,7 @@ No voy a mostrar una pantalla que no exista. **Muestro el flujo completo: app �
 
 **Qué se ve:** “funciona / falta” en dos columnas.
 
-**Guion:** Lo que funciona: login y roles, catálogo offline, acreditación por QR o código, sincronización idempotente, cupos, encuestas y dashboard. Lo que falta y declaro: **Cognito no está en producción**, el QR con cámara física no se volvió a probar en la última publicación, la cobertura móvil no llega al 30% y el esquema usa `ddl-auto=update` en demo, no Flyway. Nada de eso lo escondo; está en el backlog y en la documentación.
+**Guion:** Lo que funciona: login y roles, **autorregistro de Asistente**, **QR de identidad**, **aviso de cupo lleno**, catálogo offline, acreditación por QR o código, sincronización idempotente, cupos, encuestas y dashboard. Lo que falta y declaro: **Cognito no está en producción**, el QR con cámara física no se volvió a probar en la última publicación, la cobertura móvil no llega al 30% y el esquema usa `ddl-auto=update` en demo, no Flyway. Nada de eso lo escondo; está en el backlog y en la documentación.
 
 Un sistema honesto no es el que no tiene límites: es el que **sabe cuáles tiene y los dice antes de que se los pregunten**.
 
@@ -169,7 +177,7 @@ Un sistema honesto no es el que no tiene límites: es el que **sabe cuáles tien
 
 **Qué se ve:** propuesta de valor en tres frases; próxima etapa.
 
-**Guion:** Cierro con el cliente. SyncPass no vende una app: vende **evidencia de participación**. Con SyncPass, el CITT puede acreditar en la sede, sin señal, y al volver tener el número real de asistentes, sin transcribir planillas y sin duplicados. El costo de operación baja porque **una sola persona acredita y el panel consolida**; la información queda lista para informes y para justificar el financiamiento de los talleres.
+**Guion:** Cierro con el cliente. SyncPass no vende una app: vende **evidencia de participación**. Con SyncPass, el CITT puede acreditar en la sede, sin señal, y al volver tener el número real de asistentes, sin transcribir planillas y sin duplicados. **Cualquier vecino puede registrarse y mostrar su QR**; el monitor lo acredita en la puerta y el panel consolida. El costo de operación baja porque **una sola persona acredita y el panel consolida**; la información queda lista para informes y para justificar el financiamiento de los talleres.
 
 La siguiente etapa sería conectar Cognito para identidad institucional, versionar el esquema y medir la cobertura móvil. Con eso, el sistema deja de ser una demo y pasa a ser una herramienta de operación. **SyncPass convierte una planilla en evidencia y una sede sin señal en un punto de acreditación confiable**.
 
@@ -186,12 +194,13 @@ La siguiente etapa sería conectar Cognito para identidad institucional, version
 ## Anexo — Checklist de demo (no se muestra)
 
 1. Abrir el panel, login `coordinador@syncpass.cl / Coord.2026`.
-2. Dashboard: 3 eventos, 4 usuarios, 1 asistencia, 1 encuesta.
+2. Dashboard: 3 eventos, 5 usuarios, 2 asistencias, 1 encuesta.
 3. Proyectos: 3; Eventos: 3.
-4. App: descargar catálogo; acreditar a Ana Demo; ver cola en cero.
-5. Panel: dashboard con la asistencia nueva.
-6. Reenviar el lote (si se muestra): `duplicados`, sin cambio en totales.
-7. Cerrar sesión y dejar el servicio en la nube; ningún proceso local queda vivo.
+4. App: crear una cuenta nueva de Asistente; ver el QR y los eventos futuros.
+5. Salir, entrar como monitor y acreditar el QR de identidad en el evento; si está lleno, la app avisa antes de escanear.
+6. Ver la cola en cero; volver al panel y ver la asistencia nueva.
+7. Reenviar el lote (si se muestra): `duplicados`, sin cambio en totales.
+8. Cerrar sesión y dejar el servicio en la nube; ningún proceso local queda vivo.
 
 ## Anexo — Preguntas que más riesgo tienen
 

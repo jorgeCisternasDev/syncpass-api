@@ -32,6 +32,9 @@ SyncPass acredita la participación de vecinos en talleres comunitarios del CITT
 | RF-20 | Exponer `/api/health` sin autenticación | Implementado |
 | RF-21 | Rutas del panel: login, dashboard, usuarios, proyectos y eventos | Implementado |
 | RF-22 | Ocultar acciones de escritura a Monitor/Asistente; el backend igual responde `403` | Implementado |
+| RF-23 | Autorregistro público de Asistente con nombre, correo y clave; rol fijo Asistente | Implementado |
+| RF-24 | Home del Asistente con QR de identidad, datos, eventos futuros y participaciones | Implementado |
+| RF-25 | Aviso de cupo lleno antes de escanear; la API rechaza la asistencia si no hay silla | Implementado |
 
 ## 3. Requisitos no funcionales
 
@@ -69,6 +72,8 @@ SyncPass acredita la participación de vecinos en talleres comunitarios del CITT
 | CU-12 | Descartar un rechazo | Monitor |
 | CU-13 | Ver dashboard e indicadores | Coordinador |
 | CU-14 | Navegar según el rol | Todos |
+| CU-15 | Autorregistrarse como Asistente | Vecino |
+| CU-16 | Mostrar el QR de identidad y ver el cupo del evento | Asistente |
 
 El detalle de flujo, excepciones y pruebas de cada caso está en [`casos-de-uso.md`](casos-de-uso.md).
 
@@ -79,6 +84,7 @@ El detalle de flujo, excepciones y pruebas de cada caso está en [`casos-de-uso.
 3. **Catálogo offline:** la app pide `/api/proyectos` y sus eventos; guarda en Room con `remoteId`; si no hay red, muestra lo último descargado.
 4. **Acreditar y sincronizar:** el Monitor escanea el QR o ingresa el código; la asistencia se guarda en Room con `sincronizado=0`; WorkManager envía el lote a `POST /api/sync/lote`; la API aplica cupo, idempotencia y transacción; el panel actualiza el dashboard.
 5. **Encuesta y cierre:** el Asistente responde satisfacción y utilidad; la encuesta viaja en el mismo lote; la API exige presencia previa; el dashboard suma la encuesta y el Monitor ve la cola en cero.
+6. **Autorregistro y QR de identidad:** el vecino crea su cuenta desde la app o el portal (nombre, correo, clave); la API la crea como Asistente y le devuelve sesión; la app muestra su QR `SYNCPASS:ID:<uuid>`, sus datos, eventos futuros y participaciones. El monitor escanea ese QR; la app verifica cupo antes de acreditar y el lote envía `usuarioUuid`; la API atribuye la asistencia y actualiza el panel.
 
 ## 6. Fuera de alcance
 

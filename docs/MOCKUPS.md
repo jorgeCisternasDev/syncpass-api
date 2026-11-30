@@ -7,6 +7,7 @@ Inventario de todas las vistas de la entrega, con su estado real. Las capturas v
 | Vista | Ruta | Captura | Estado | Qué muestra |
 | --- | --- | --- | --- | --- |
 | Login | `/login` | — | Implementada | Correo, contraseña y mensaje de error del servidor. |
+| Registro | `/registro` | — | Implementada | Nombre, correo y clave; crea Asistente y muestra instrucciones para la app. |
 | Dashboard | `/` | `assets/panel-2asistencias.png` | Implementada | Rol activo, asistencias, encuestas, eventos y usuarios. |
 | Usuarios | `/usuarios` | — | Implementada | Lista, alta, baja y reactivación; solo Coordinador. |
 | Proyectos | `/proyectos` | `assets/panel-proyectos.png` | Implementada | Tabla de proyectos y formulario de creación/edición. |
@@ -19,10 +20,12 @@ Inventario de todas las vistas de la entrega, con su estado real. Las capturas v
 | Pantalla | Ruta | Captura | Estado | Qué muestra |
 | --- | --- | --- | --- | --- |
 | Login | `LoginScreen` | — | Implementada | Email, contraseña y modo demo/servidor. |
+| Crear cuenta | `RegisterScreen` | — | Implementada | Nombre, correo y clave; rol Asistente; vuelve al login. |
+| Mi espacio | `ParticipantHomeScreen` | `assets/participante-home.png` | Implementada | Identidad, QR grande, eventos futuros y participaciones. |
 | Inicio | `home` | `assets/home-3-eventos.png` | Implementada | Próximos eventos y accesos a acreditar, encuestas y ajustes. |
 | Proyectos descargados | `projects` | `assets/proyectos-3.png` | Implementada | Catálogo en Room con los proyectos y eventos descargados. |
 | Acreditar | `accredit` | `assets/acreditar-1de1.png` | Implementada | Acreditación por QR o código, con estado local. |
-| Escáner | `scanner/{eventId}` | — | Implementada, no reprobada con cámara física | CameraX + ML Kit; el ingreso manual sí está probado. |
+| Escáner | `scanner/{eventId}` | — | Implementada, no reprobada con cámara física | CameraX + ML Kit; el ingreso manual sí está probado. Bloquea si el evento está lleno. |
 | Encuestas | `surveys` | — | Implementada | Encuestas pendientes y respuestas del participante. |
 | Ajustes | `settings` | `assets/ajustes-online.png` | Implementada | Sincronizar, actualizar catálogo, ver cola y modo de API. |
 | Nuevo/editar evento | `event/new`, `event/{id}/edit` | — | Implementada | Formulario de evento para Coordinador. |

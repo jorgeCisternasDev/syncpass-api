@@ -166,7 +166,9 @@ flowchart TB
 
 | Capa | Archivos | Qué hace |
 | --- | --- | --- |
-| UI | `ui/screens/*.kt`, `ui/components/*.kt` | Muestra estado y dispara acciones; no conoce HTTP ni Room. |
+| UI | `ui/screens/*.kt`, `ui/components/*.kt` | Muestra estado y dispara acciones; no conoce HTTP ni Room. Incluye Login, Register, ParticipantHome y Scanner. |
+| Identidad | `domain/QrCodec.kt`, `RegisterScreen.kt`, `ParticipantHomeScreen.kt` | Autorregistro de Asistente, QR de identidad `SYNCPASS:ID:<uuid>` y QR de evento. |
+| Cupo | `ui/viewmodel/ScannerViewModel.kt`, `data/repository/AccreditationRepository.kt` | Avisa antes de escanear si el evento está lleno y bloquea la acreditación local. |
 | ViewModel | `ui/viewmodel/*.kt` | Expone estado inmutable y orquesta casos de uso. |
 | Repositorios | `data/repository/*.kt` | Deciden si leen de Room o de la API y mapean DTO/entidad. |
 | Remoto | `data/remote/SyncPassApi.kt`, `NetworkModule.kt` | Única capa que conoce Retrofit y la URL base. |
@@ -208,9 +210,41 @@ sequenceDiagram
     API-->>W: totales actualizados
 ```
 
+## Autorregistro y QR de identidad
+
+```mermaid
+sequenceDiagram
+    participant V as Vecino
+    participant C as App o portal
+    participant M as App del monitor
+    participant API as API Spring Boot
+    participant DB as PostgreSQL
+    participant P as Panel
+
+    V->>C: nombre, correo y clave
+    C->>API: POST /api/auth/registro-publico
+    API->>DB: INSERT usuario rol Asistente
+    API-->>C: tokens (sesión iniciada)
+    C-->>V: home con QR SYNCPASS:ID:<uuid>
+
+    V->>M: muestra su QR
+    M->>M: crea participante local (usuarioUuid)
+    M->>M: verifica cupo antes de acreditar
+    M->>API: POST /api/sync/lote (usuarioUuid)
+    API->>DB: INSERT asistencia si hay cupo
+    DB-->>API: fila
+    API-->>M: aceptados
+    API-->>P: dashboard actualizado
+```
+
+El QR de identidad es independiente del evento: el monitor lo escanea en cualquier taller y el backend atribuye la asistencia al `usuarioUuid`. Si el evento está lleno, la app bloquea el escaneo antes de crear la asistencia y la API vuelve a rechazarla al sincronizar; así no se promete una silla que no existe. El QR viejo por evento (`SYNCPASS:V1:<eventId>:<code>`) sigue funcionando para los participantes creados en el momento.
+
 ## Límites declarados
 
 - El panel se sirve desde el mismo Spring Boot para simplificar el despliegue; sigue siendo un front React separado en código y en repositorio.
 - Cognito está implementado como perfil alternativo, pero la entrega usa login local con usuarios sembrados.
-- La lectura de QR con cámara física no se volvió a probar en la última publicación; el ingreso manual por código sí está cubierto.
+- El autorregistro público está abierto: cualquiera con un correo válido puede crear una cuenta Asistente; para producción se agregaría verificación de correo y límite de intentos.
+- La lectura de QR con cámara física no se volvió a probar en la última publicación; el ingreso manual del QR de identidad sí está cubierto.
+- El aviso de cupo usa la ocupación local y, si hay red, `GET /api/eventos/{id}/ocupacion`; si el monitor está offline, la API sigue siendo la última barrera al sincronizar.
+- La cobertura móvil medida con Robolectric es 2,6% y no es representativa; se declara en vez de maquillarla.
 - El servicio de Railway puede reiniciarse sin perder datos; la base Supabase es un servicio aparte y sobrevive al contenedor.

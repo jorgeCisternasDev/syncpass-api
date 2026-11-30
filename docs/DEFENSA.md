@@ -72,6 +72,14 @@ La IA se usó para leer requisitos, proponer borradores y repetir tareas; las de
 
 No está porque el laboratorio **AWS Academy está cerrado**, AWS directo exige tarjeta y la suscripción Azure del Duoc es de solo lectura. La API corre en **Railway** como PaaS con la misma forma: contenedor Docker, variables de entorno y PostgreSQL administrado en **Supabase**. El `Dockerfile` no depende de Railway; con una VM se cambian las variables y el destino, no el código. La decisión está en `docs/ARQUITECTURA.md`.
 
+### 12. «¿Cómo se registra un vecino y cómo lo acreditas sin inscripción?»
+
+El vecino crea su cuenta en la app o en `/registro` con nombre, correo y clave; la API la crea con rol **Asistente** y le devuelve sesión. Su home muestra el QR `SYNCPASS:ID:<uuid>`. El monitor escanea o escribe ese código; la app busca o crea el participante local con `usuarioUuid`, verifica cupo y acredita; el lote envía el UUID y la API atribuye la asistencia. **No necesita haberse inscrito antes**: el monitor lo acredita en la puerta.
+
+### 13. «¿Qué pasa si el evento está lleno?»
+
+La app consulta `GET /api/eventos/{id}/ocupacion` y, si `disponibles=0`, bloquea el escáner con «Evento lleno» antes de prometer una silla. Si está offline, usa `capacity` y las asistencias locales. La API vuelve a validar el cupo al sincronizar y rechaza la fila; la regla sigue siendo `(eventoId, usuarioId)` y el cupo se protege con `FOR UPDATE`.
+
 ## Comandos de evidencia
 
 ```powershell
