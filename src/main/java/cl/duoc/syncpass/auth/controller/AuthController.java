@@ -3,6 +3,7 @@ package cl.duoc.syncpass.auth.controller;
 import cl.duoc.syncpass.auth.dto.LoginRequest;
 import cl.duoc.syncpass.auth.dto.LoginResponse;
 import cl.duoc.syncpass.auth.dto.RefreshRequest;
+import cl.duoc.syncpass.auth.dto.RegistroPublicoRequest;
 import cl.duoc.syncpass.auth.dto.RegistroRequest;
 import cl.duoc.syncpass.auth.dto.UsuarioResponse;
 import cl.duoc.syncpass.auth.service.AuthService;
@@ -35,6 +36,11 @@ public class AuthController {
     public ResponseEntity<ApiResponse<LoginResponse>> refresh(@Valid @RequestBody RefreshRequest req) {
         LoginResponse tokens = authService.refresh(req.getRefreshToken());
         return ResponseEntity.ok(ApiResponse.ok(tokens, "Token renovado"));
+    }
+
+    @PostMapping("/registro-publico")
+    public ResponseEntity<LoginResponse> registroPublico(@Valid @RequestBody RegistroPublicoRequest req) {
+        return ResponseEntity.ok(authService.registrarPublico(req));
     }
 
     @PostMapping("/registro")

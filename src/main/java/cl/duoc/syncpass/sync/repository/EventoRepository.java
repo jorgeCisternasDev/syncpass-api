@@ -14,6 +14,8 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     List<Evento> findByProyectoIdOrderByFechaHoraAsc(Long proyectoId);
 
+    List<Evento> findByFechaHoraGreaterThanEqualOrderByFechaHoraAsc(Long fechaHora);
+
     boolean existsByProyectoId(Long proyectoId);
 
     /**

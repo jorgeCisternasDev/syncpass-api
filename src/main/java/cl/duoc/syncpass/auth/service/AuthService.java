@@ -1,6 +1,7 @@
 package cl.duoc.syncpass.auth.service;
 
 import cl.duoc.syncpass.auth.dto.LoginResponse;
+import cl.duoc.syncpass.auth.dto.RegistroPublicoRequest;
 import cl.duoc.syncpass.auth.dto.RegistroRequest;
 import cl.duoc.syncpass.auth.dto.UsuarioResponse;
 import cl.duoc.syncpass.auth.model.Usuario;
@@ -225,8 +226,39 @@ public class AuthService {
         return toResponse(usuarioRepository.save(usuario));
     }
 
-    private String registrarEnCognito(String email, String password, String nombre, Set<String> roles) {
-        SignUpRequest.Builder signUp = SignUpRequest.builder()
+    @Transactional
+    public LoginResponse registrarPublico(RegistroPublicoRequest req) {
+        String email = req.getEmail().trim().toLowerCase();
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            throw BusinessException.conflict("Ya existe un usuario registrado con ese email");
+        }
+
+        Set<String> roles = Set.of("Asistente");
+        Usuario usuario;
+        if (isCognitoMode()) {
+            String sub = registrarEnCognito(email, req.getPassword(), req.getNombre(), roles);
+            usuario = Usuario.builder()
+                    .id(sub)
+                    .email(email)
+                    .nombre(req.getNombre().trim())
+                    .roles(roles)
+                    .activo(true)
+                    .build();
+        } else {
+            usuario = Usuario.builder()
+                    .id(UUID.randomUUID().toString())
+                    .email(email)
+                    .nombre(req.getNombre().trim())
+                    .passwordHash(passwordEncoder.encode(req.getPassword()))
+                    .roles(roles)
+                    .activo(true)
+                    .build();
+        }
+
+        return emitirTokens(usuarioRepository.save(usuario));
+    }
+
+    private String registrarEnCognito(String email, String password, String nombre, Set<String> roles) {        SignUpRequest.Builder signUp = SignUpRequest.builder()
                 .clientId(clientId)
                 .username(email)
                 .password(password)

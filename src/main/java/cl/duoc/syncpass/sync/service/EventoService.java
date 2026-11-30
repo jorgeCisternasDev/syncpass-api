@@ -2,8 +2,11 @@ package cl.duoc.syncpass.sync.service;
 
 import cl.duoc.syncpass.common.BusinessException;
 import cl.duoc.syncpass.sync.dto.EventoDto;
+import cl.duoc.syncpass.sync.dto.EventoFuturoDto;
+import cl.duoc.syncpass.sync.dto.OcupacionDto;
 import cl.duoc.syncpass.sync.model.Evento;
 import cl.duoc.syncpass.sync.model.Proyecto;
+import cl.duoc.syncpass.sync.repository.AsistenciaRepository;
 import cl.duoc.syncpass.sync.repository.EventoRepository;
 import cl.duoc.syncpass.sync.repository.ProyectoRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,11 +22,24 @@ public class EventoService {
 
     private final EventoRepository eventoRepository;
     private final ProyectoRepository proyectoRepository;
+    private final AsistenciaRepository asistenciaRepository;
 
     public List<EventoDto> listarPorProyecto(Long proyectoId) {
         buscarProyecto(proyectoId);
         return eventoRepository.findByProyectoIdOrderByFechaHoraAsc(proyectoId)
                 .stream().map(this::toDto).toList();
+    }
+
+    public List<EventoFuturoDto> futuros(long ahora) {
+        return eventoRepository.findByFechaHoraGreaterThanEqualOrderByFechaHoraAsc(ahora)
+                .stream().map(this::toFuturo).toList();
+    }
+
+    public OcupacionDto ocupacion(Long id) {
+        Evento evento = buscar(id);
+        long ocupados = asistenciaRepository.contarPorEvento(id);
+        return new OcupacionDto(id, evento.getCuposMax(), ocupados,
+                disponibles(evento.getCuposMax(), ocupados));
     }
 
     public EventoDto obtener(Long id) {
@@ -91,6 +107,32 @@ public class EventoService {
         if (fechaHora < proyecto.getFechaInicio() || fechaHora > proyecto.getFechaTermino()) {
             throw BusinessException.badRequest("fechaHora debe estar dentro del rango del proyecto");
         }
+    }
+
+    private EventoFuturoDto toFuturo(Evento evento) {
+        long ocupados = asistenciaRepository.contarPorEvento(evento.getId());
+        return new EventoFuturoDto(
+                evento.getId(),
+                evento.getProyecto().getId(),
+                evento.getProyecto().getTitulo(),
+                evento.getNombre(),
+                evento.getFechaHora(),
+                evento.getFechaTermino(),
+                evento.getCuposMax(),
+                ocupados,
+                disponibles(evento.getCuposMax(), ocupados),
+                evento.getRecinto(),
+                evento.getLatitud(),
+                evento.getLongitud(),
+                evento.getRadioMetros()
+        );
+    }
+
+    private long disponibles(Integer cuposMax, long ocupados) {
+        if (cuposMax == null || cuposMax <= 0) {
+            return -1; // sin límite
+        }
+        return Math.max(0, cuposMax - ocupados);
     }
 
     private EventoDto toDto(Evento evento) {
