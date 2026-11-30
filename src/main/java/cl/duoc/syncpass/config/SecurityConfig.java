@@ -69,7 +69,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico",
-                        "/login", "/usuarios", "/proyectos", "/eventos", "/error").permitAll()
+                        "/login", "/registro", "/usuarios", "/proyectos", "/eventos", "/error").permitAll()
                 .requestMatchers("/api/auth/**", "/api/health").permitAll()
                 .requestMatchers("/api/sync/**").hasAnyRole("Coordinador", "Monitor", "Asistente")
                 .requestMatchers(HttpMethod.POST, "/api/participantes")
