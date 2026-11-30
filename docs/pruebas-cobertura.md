@@ -1,14 +1,14 @@
 # Pruebas y cobertura — SyncPass v2
 
-Medición hecha el **2026-11-18** sobre `main` (`062b26c`) con la rama de documentación `feature/h5-docs-md`. Los números son los que entregan las herramientas; no hay estimaciones.
+Medición hecha el **2026-11-18** sobre `main` (`062b26c`) con la rama de documentación `feature/h5-docs-md`. Los números son los que entregan las herramientas; no hay estimaciones. **Actualización 30-11-2026:** 71 pruebas API, 25 web y 83 app; la cobertura de líneas se mantiene en 73,5% API y ~51% web, y la app sigue declarada no representativa.
 
 ## 1. Suites
 
 | Proyecto | Comando | Resultado |
 | --- | --- | --- |
-| Backend | `.\gradlew.bat test` | **67 pruebas, 0 fallos** |
-| Web | `npm test` | **20 pruebas, 0 fallos** (7 archivos) |
-| App Android | `.\gradlew.bat testDebugUnitTest` | **79 pruebas, 0 fallos** |
+| Backend | `.\gradlew.bat test` | **71 pruebas, 0 fallos** |
+| Web | `npm test` | **25 pruebas, 0 fallos** (9 archivos) |
+| App Android | `.\gradlew.bat testDebugUnitTest` | **83 pruebas, 0 fallos** |
 | Web build | `npm run build` | `tsc --noEmit` + Vite OK |
 
 ## 2. Cobertura backend (JaCoCo)
