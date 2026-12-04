@@ -15,10 +15,10 @@ La IA no reemplaza el criterio. Se usÃ³ para **leer, proponer, escribir borrad
 | Tarea | Aporte de la IA | DecisiÃ³n o revisiÃ³n humana | Evidencia |
 | --- | --- | --- | --- |
 | Lectura de requisitos | Resumir transcripciones y separar lo administrativo de lo tÃ©cnico | Se contrastÃ³ cada afirmaciÃ³n con el minuto de la clase | `CONTEXTO-ENTREGA-FINAL.md` |
-| Arquitectura | Borrador de diagramas C4 y explicaciÃ³n de capas | Se ajustÃ³ al cÃ³digo real y a lo que el profesor pregunta | `docs/ARQUITECTURA-C4.md` |
-| API | Esqueleto de controladores, servicios, repositorios y DTO | Se definieron reglas de negocio, roles e idempotencia | `syncpass-api`, 65 tests |
-| Panel web | Componentes, rutas, cliente HTTP y tests | Se revisÃ³ el flujo de login, el guard por rol y la accesibilidad bÃ¡sica | `syncpass-web`, 20 tests |
-| App Android | Pantallas Compose, ViewModels, repositorios y worker | Se definiÃ³ la separaciÃ³n Room/Retrofit y el comportamiento offline | `syncpass-mvp`, 79 tests |
+| Arquitectura | Borrador de diagramas C4 y explicaciÃ³n de capas | Se ajustÃ³ al cÃ³digo real y a lo que el profesor pregunta | `docs/ARQUITECTURA.md` |
+| API | Esqueleto de controladores, servicios, repositorios y DTO | Se definieron reglas de negocio, roles e idempotencia | `syncpass-api`, 71 tests |
+| Panel web | Componentes, rutas, cliente HTTP y tests | Se revisÃ³ el flujo de login, el guard por rol y la accesibilidad bÃ¡sica | `syncpass-web`, 25 tests |
+| App Android | Pantallas Compose, ViewModels, repositorios y worker | Se definiÃ³ la separaciÃ³n Room/Retrofit y el comportamiento offline | `syncpass-app`, 83 tests |
 | Tests | Casos y datos de prueba | Se ejecutaron y se corrigiÃ³ lo que fallaba | Reportes de cobertura |
 | Despliegue | Dockerfile, variables y comandos | Se eligiÃ³ Railway, se creÃ³ la base y se verificÃ³ la persistencia | URL pÃºblica y README de entrega |
 | DocumentaciÃ³n | Borradores en Markdown | Se corrigiÃ³ el lenguaje, se quitaron promesas que no se podÃ­an probar | Repositorios |
@@ -35,15 +35,23 @@ La IA no reemplaza el criterio. Se usÃ³ para **leer, proponer, escribir borrad
 
 | VerificaciÃ³n | Comando o evidencia | Resultado |
 | --- | --- | --- |
-| API compila y pasa tests | `.\gradlew.bat test` | 67 pruebas, 0 fallos |
+| API compila y pasa tests | `.\gradlew.bat test` | 71 pruebas, 0 fallos |
 | Cobertura API | JaCoCo | 73,5 % de lÃ­neas |
-| Web compila y pasa tests | `npm test` y `npm run build` | 22 pruebas, 0 fallos |
-| Cobertura web | `npm run test:coverage` | 51 % de lÃ­neas |
-| App compila y pasa tests | `.\gradlew.bat testDebugUnitTest` | 80 pruebas, 0 fallos |
+| Web compila y pasa tests | `npm test` y `npm run build` | 25 pruebas, 0 fallos |
+| Cobertura web | `npm run test:coverage` | 55,3 % de lÃ­neas |
+| App compila y pasa tests | `.\gradlew.bat testDebugUnitTest` | 83 pruebas, 0 fallos |
 | APK firmado | `apksigner verify --print-certs` | Firma release de SyncPass |
 | Servicio en lÃ­nea | `GET /api/health` | `success=true`, `status=UP` |
 | Persistencia | Reinicio del servicio y nueva consulta | Proyecto y evento siguen ahÃ­ |
 | IntegraciÃ³n app â†’ API â†’ panel | `POST /api/sync/lote` y `GET /api/dashboard/resumen` | Asistencias y encuestas suben; el reenvÃ­o no duplica |
+
+## Contrato de evidencia y control de alucinaciones
+
+- Ninguna URL, endpoint o cifra se publica sin verificarla contra el repositorio, un test o el servicio en vivo.
+- Los números se recalculan (tests, consultas, cobertura) y las contradicciones se corrigen en el mismo commit.
+- Cada afirmación de los documentos tiene archivo y línea; los documentos históricos están marcados como históricos.
+- No se inventan features, roles ni endpoints: Cognito es perfil alternativo, el gateway está desplegado y EC2 no se usó.
+- No se escriben secretos; las variables y credenciales viven fuera de los documentos.
 
 ## Lo que la persona debe saber defender
 

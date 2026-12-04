@@ -21,13 +21,13 @@ Guion corto para la presentación individual y para responder las preguntas del 
 | 5:30–7:00 | App: Acreditar → código `SPWRRQFJ` (o crear un participante) | «La acreditación se guarda en Room con `sincronizado=0`; WorkManager la sube. La API es idempotente por evento + usuario». |
 | 7:00–8:00 | Ajustes → Sincronizar / Actualizar catálogo | «La cola queda en 0 y el dashboard del panel sube. El reenvío no duplica». |
 | 8:00–9:00 | Dashboard del panel actualizado | «La cadena es app → API → PostgreSQL → panel. La base sobrevive a un reinicio del servicio». |
-| 9:00–10:00 | C4 y cierre | Mostrar `ARQUITECTURA-C4.md`: C2 con web, app, API y base; C3 de cada una. Cerrar con la separación de capas y los tests. |
+| 9:00–10:00 | C4 y cierre | Mostrar `ARQUITECTURA.md`: C2 con web, app, API y base; C3 de cada una. Cerrar con la separación de capas y los tests. |
 
 ## Preguntas probables y respuesta corta
 
 ### 1. «Desde el botón de crear proyecto en el panel, ¿cómo llega el dato a PostgreSQL?»
 
-`Proyectos.tsx` → `api.crearProyecto()` en `src/api.ts` → `POST /api/proyectos` con Bearer → `ProyectoController.crear()` → `ProyectoService.crear()` → `ProyectoRepository.save()` → Hibernate → PostgreSQL. La respuesta vuelve por el mismo camino y la tabla se refresca.
+`src/pages/Proyectos.tsx` → `api.crearProyecto()` en `src/data/api.ts` → `POST /api/proyectos` con Bearer → `ProyectoController.crear()` → `ProyectoService.crear()` → `ProyectoRepository.save()` → Hibernate → PostgreSQL. La respuesta vuelve por el mismo camino y la tabla se refresca.
 
 ### 2. «Desde el botón de acreditar en la app, ¿cómo llega el dato a PostgreSQL?»
 
@@ -35,7 +35,7 @@ Guion corto para la presentación individual y para responder las preguntas del 
 
 ### 3. «¿Qué capa conoce HTTP y qué capa conoce Room?»
 
-En la app, `data/remote` es la única que construye Retrofit, conoce la URL y define los DTO; `data/local` es la única que conoce Room y SQLite. Los repositorios capturan `HttpException`/`IOException` solo para traducir errores de transporte a mensajes; no abren conexiones ni conocen endpoints. En la web, `src/api.ts` es el único lugar que conoce `VITE_API_URL`.
+En la app, `data/remote` es la única que construye Retrofit, conoce la URL y define los DTO; `data/local` es la única que conoce Room y SQLite. Los repositorios capturan `HttpException`/`IOException` solo para traducir errores de transporte a mensajes; no abren conexiones ni conocen endpoints. En la web, `src/data/api.ts` es el único lugar que conoce `VITE_API_URL`.
 
 ### 4. «Si un Monitor intenta crear un proyecto, ¿qué pasa y dónde se impide?»
 
@@ -102,8 +102,8 @@ Invoke-RestMethod https://syncpass-production.up.railway.app/api/dashboard/resum
 
 - `entrega_online_2026-11-24/evidencia-app/` — capturas de la app con 3 proyectos, 3 eventos, acreditación 1/1 y panel con 2 asistencias.
 - `entrega_online_2026-11-24/video-90s.mp4` — video de 1:27.
-- `syncpass-api/docs/ARQUITECTURA-C4.md` y `USO-IA.md` — documentación de arquitectura y uso de IA.
-- `syncpass-api` — 67 tests, 73,5 % de cobertura; `syncpass-web` — 22 tests, 51 %; `syncpass-mvp` — 79 tests.
+- `syncpass-api/docs/ARQUITECTURA.md` y `USO-IA.md` — documentación de arquitectura y uso de IA.
+- `syncpass-api` — 71 tests, 73,5 % de cobertura; `syncpass-web` — 25 tests, 55,3 %; `syncpass-app` — 83 tests.
 
 ## Lo que no se debe prometer
 

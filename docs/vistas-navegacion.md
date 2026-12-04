@@ -2,7 +2,7 @@
 
 ## 1. Panel web
 
-Rutas definidas en `syncpass_web/src/App.tsx` con `wouter`.
+Rutas definidas en `syncpass-web/src/app/App.tsx` con `wouter`.
 
 ```mermaid
 flowchart LR

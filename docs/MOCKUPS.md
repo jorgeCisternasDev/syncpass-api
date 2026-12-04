@@ -13,7 +13,7 @@ Inventario de todas las vistas de la entrega, con su estado real. Las capturas v
 | Proyectos | `/proyectos` | `assets/panel-proyectos.png` | Implementada | Tabla de proyectos y formulario de creación/edición. |
 | Eventos | `/eventos` | — | Implementada | Proyectos, eventos por proyecto, cupos y formulario. |
 
-**Trazabilidad:** las cinco rutas existen en `src/App.tsx` y consumen la API real. El panel no tiene vistas de participante: ese rol vive en la app.
+**Trazabilidad:** las cinco rutas existen en `src/app/App.tsx` y consumen la API real. El panel no tiene vistas de participante: ese rol vive en la app.
 
 ## 2. App Android (Kotlin + Compose)
 
@@ -40,7 +40,7 @@ Inventario de todas las vistas de la entrega, con su estado real. Las capturas v
 | --- | --- | --- |
 | Panel | Login, dashboard, usuarios, proyectos y eventos con roles | Reportes exportables y analítica histórica. |
 | App | Catálogo offline, acreditación, encuestas, sync y ajustes | Reprobación del QR con cámara física en la última publicación. |
-| API | CRUD, sync idempotente, cupos, roles, health | API Gateway y Cognito en producción (perfil alternativo listo). |
+| API | CRUD, sync idempotente, cupos, roles, health | Gateway desplegado; Cognito perfil alternativo. |
 | Base | PostgreSQL en Supabase con esquema y seed | Versionado de esquema con Flyway y `ddl-auto=validate`. |
 | Testing | API 67 pruebas / 73,5%; web 22 / 51%; app 80 unitarias | Cobertura móvil representativa del 30% (Robolectric mide 2,6% y no es representativa). |
 

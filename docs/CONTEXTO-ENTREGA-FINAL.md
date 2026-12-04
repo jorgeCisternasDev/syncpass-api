@@ -27,7 +27,7 @@ Y pide **tres repositorios separados**, con evidencia de los tres:
 
 - Backend: <https://github.com/jorgeCisternasDev/syncpass-api>
 - Web: <https://github.com/jorgeCisternasDev/syncpass-web>
-- Mobile: <https://github.com/jorgeCisternasDev/syncpass-mvp>
+- Mobile: <https://github.com/jorgeCisternasDev/syncpass-app>
 
 La clase del 19-11 (DAM, 00:56â€“03:11) lo dice explÃ­cito: Â«son tres repos: backend, frontend y el telÃ©fonoâ€¦ dÃ©jenme la evidencia de los tresÂ». El repositorio `syncpass-fullstack` estÃ¡ archivado y no debe presentarse como el repositorio principal.
 
@@ -58,7 +58,7 @@ La clase del 19-11 (DAM, 00:56â€“03:11) lo dice explÃ­cito: Â«son tres 
 | 19-11, 00:56â€“03:11 | Tres repositorios: backend, frontend web y mobile. Se revisan dos, pero hay que dejar evidencia de los tres. Hay dos notas del proyecto. |
 | 19-11, 26:27 | Video de **90 segundos mÃ¡ximo** de la aplicaciÃ³n, en un Google Drive, formato 720. |
 | 19-11, 27:57 | La semana siguiente: **aplicaciÃ³n firmada**. |
-| 20-11, 12:09â€“13:44 | Seguridad: Cognito opcional, API Gateway, base de datos con usuario y contraseÃ±a, red privada, Docker sin usuario root. |
+| 20-11, 12:09â€“13:44 | Seguridad: Gateway real, Cognito opcional, base de datos con usuario y contraseÃ±a, red privada, Docker sin usuario root. |
 | 20-11, 27:17 | Tests de ViewModel con JUnit; el test no levanta la vista ni el telÃ©fono. |
 | 20-11, 45:01 | Los tests deben pasar antes de generar el APK; si fallan, no se genera la aplicaciÃ³n. |
 | 20-11, 1:09:14â€“1:13:33 | Arquitectura por capas: screens/componentes â†’ ViewModel â†’ repositorio â†’ fuentes de datos. **Solo la capa de clientes conoce HTTP; solo la fuente local conoce Room**. La vista no sabe de dÃ³nde vienen los datos. |
@@ -94,8 +94,8 @@ La clase del 19-11 (DAM, 00:56â€“03:11) lo dice explÃ­cito: Â«son tres 
 | Pieza | Repositorio | Estado |
 | --- | --- | --- |
 | API | `syncpass-api` | Activo, 67 pruebas, 73,5 % de cobertura de lÃ­neas |
-| Web | `syncpass-web` | Activo, 22 pruebas, 51 % de cobertura de lÃ­neas |
-| Mobile | `syncpass-mvp` | Activo, APK firmado, `MODO_DEMO=false`, apunta a la URL pÃºblica |
+| Web | `syncpass-web` | Activo, 25 pruebas, 55,3 % de cobertura de lÃ­neas |
+| Mobile | `syncpass-app` | Activo, APK firmado, `MODO_DEMO=false`, apunta a la URL pÃºblica |
 
 ### APK
 
@@ -119,21 +119,21 @@ Eso demuestra la cadena **app (contrato) â†’ API â†’ PostgreSQL â†�
 | Pieza | Pruebas | Cobertura |
 | --- | --- | --- |
 | API | 67 | 73,5 % de lÃ­neas |
-| Web | 22 | 51 % de lÃ­neas |
+| Web | 22 | 55,3 % de lÃ­neas |
 | Mobile | 80 unitarias | No representativa por el sandbox de Robolectric; declararlo asÃ­ |
 
 ## 6. Estado de las brechas (actualizado 2026-11-24)
 
 | Punto | Estado | Evidencia |
 | --- | --- | --- |
-| C4 C2/C3 por aplicaciÃ³n | Hecho | `docs/ARQUITECTURA-C4.md`: C1, C2 y C3 de API, web y mobile, con el recorrido de un botÃ³n. |
+| C4 C2/C3 por aplicaciÃ³n | Hecho | `docs/ARQUITECTURA.md`: C1, C2 y C3 de API, web y mobile, con el recorrido de un botÃ³n. |
 | Documento de uso de IA | Hecho | `docs/USO-IA.md`: quÃ© hizo la IA, quÃ© decidiÃ³ el humano y cÃ³mo se verificÃ³. |
-| README de los tres repos | Hecho | URL pÃºblica, APK y enlaces entre repos en `syncpass-api`, `syncpass-web` y `syncpass-mvp`. |
+| README de los tres repos | Hecho | URL pÃºblica, APK y enlaces entre repos en `syncpass-api`, `syncpass-web` y `syncpass-app`. |
 | Evidencia de la app contra la API pÃºblica | Hecho | Emulador API 37: 3 proyectos, 3 eventos, Ana Demo acreditada 1/1; dashboard 3â†’4 usuarios y 1â†’2 asistencias. Capturas en `entrega_online_2026-11-24/evidencia-app/`. |
 | Video de 90 s | Hecho | `entrega_online_2026-11-24/video-90s.mp4`, 1:27. |
 | Despliegue desde los repos y usuario no root | Hecho | `syncpass-api/Dockerfile` clona `syncpass-web`, compila API y panel, y corre con `USER app`. |
 | Tests de API | Hecho | 67 pruebas; login, dashboard y rol de usuarios agregados; cobertura 73,5 % de lÃ­neas. |
-| Tests de web | Hecho | 22 pruebas; token vencido se descarta y logout limpia la sesiÃ³n de inmediato. |
+| Tests de web | Hecho | 25 pruebas; token vencido se descarta y logout limpia la sesiÃ³n de inmediato. |
 | Tests de ViewModel en la app | Pendiente | Solo 1 ViewModel con test; el resto son reglas y repositorios. Declararlo como lÃ­mite o agregar 2-3 antes de la defensa. |
 | Cobertura mÃ³vil 30 % | Pendiente declarado | La mediciÃ³n con Robolectric da 2,6 % y no es representativa; no se maquilla. |
 | `ddl-auto=validate` en producciÃ³n | DecisiÃ³n de demo | Se usa `update` para no romper el esquema; para producciÃ³n real hay que versionar el esquema (Flyway) y pasar a `validate`. |
