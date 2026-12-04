@@ -12,8 +12,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Siembra tres usuarios ficticios cuando el modo es local y la tabla está vacía.
- * Permite demostrar el flujo completo sin depender de AWS.
+ * Siembra los usuarios de demostracion cuando el modo es local.
+ *
+ * La app Android muestra las credenciales @syncpass.demo; el panel y la
+ * documentacion usan @syncpass.cl. Se crean ambos juegos para que las dos
+ * vitrinas funcionen sobre la misma base, sin duplicar si ya existen.
  */
 @Component
 @RequiredArgsConstructor
@@ -27,16 +30,25 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!"local".equalsIgnoreCase(authMode) || usuarioRepository.count() > 0) {
+        if (!"local".equalsIgnoreCase(authMode)) {
             return;
         }
 
-        crear("coordinador@syncpass.cl", "Coord.2026", "Camila Rojas", Set.of("Coordinador"));
-        crear("monitor@syncpass.cl", "Monitor.2026", "Diego Fuentes", Set.of("Monitor"));
-        crear("asistente@syncpass.cl", "Asist.2026", "Valentina Soto", Set.of("Asistente"));
+        // Credenciales que muestra la app Android.
+        crearSiNoExiste("coordinador@syncpass.demo", "demo1234", "Camila Rojas", Set.of("Coordinador"));
+        crearSiNoExiste("monitor@syncpass.demo", "demo1234", "Diego Fuentes", Set.of("Monitor"));
+        crearSiNoExiste("vecino@syncpass.demo", "demo1234", "Valentina Soto", Set.of("Asistente"));
+
+        // Compatibilidad con el panel y la documentacion existente.
+        crearSiNoExiste("coordinador@syncpass.cl", "Coord.2026", "Camila Rojas", Set.of("Coordinador"));
+        crearSiNoExiste("monitor@syncpass.cl", "Monitor.2026", "Diego Fuentes", Set.of("Monitor"));
+        crearSiNoExiste("asistente@syncpass.cl", "Asist.2026", "Valentina Soto", Set.of("Asistente"));
     }
 
-    private void crear(String email, String password, String nombre, Set<String> roles) {
+    private void crearSiNoExiste(String email, String password, String nombre, Set<String> roles) {
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            return;
+        }
         usuarioRepository.save(Usuario.builder()
                 .id(UUID.randomUUID().toString())
                 .email(email)
