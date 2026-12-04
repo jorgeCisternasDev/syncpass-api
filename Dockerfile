@@ -4,7 +4,7 @@
 FROM node:24-alpine AS web
 RUN apk add --no-cache git
 # El commit fija la version del panel que se sirve; al cambiarlo se invalida la cache.
-ARG WEB_COMMIT=438b42f6a77281ea29ea7599bac6f1e71780ea80
+ARG WEB_COMMIT=19aff75684615abdc61896741bba3baf90485a74
 RUN git clone https://github.com/jorgeCisternasDev/syncpass-web.git /web \
     && cd /web && git checkout ${WEB_COMMIT}
 WORKDIR /web
